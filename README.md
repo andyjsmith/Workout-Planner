@@ -6,9 +6,11 @@ It is a static site: no build step, no server, no accounts. Your choices stay in
 
 ## Host it on GitHub Pages
 
-1. Push this folder to a GitHub repository.
-2. In the repository, open **Settings > Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`.
+1. In the GitHub repository, open **Settings > Pages**.
+2. Under **Build and deployment**, set the source to **GitHub Actions**.
+3. Push to `main`.
+
+Each push to `main` runs the tests and updates the site only if they pass (`.github/workflows/deploy.yml`). Pull requests run the tests without deploying.
 
 You can also open `index.html` directly from disk.
 
