@@ -4,7 +4,7 @@
   const { GOALS, LEVELS, AVOID, DAYS, MAJOR, FOCUS, LOOKS, SPLIT_CHOICES } = Planner;
   const $ = (s) => document.querySelector(s), KEY = 'placard.v1'; // the app's old name, kept so saved choices still load
   const kitFor = (w) => EQUIPMENT.filter((e) => e.w.includes(w));
-  const CARDIO = { auto: ['Match my goal', ''], none: ['Skip it', ''], more: ['Extra', ''] };
+  const CARDIO = { auto: ['Match my goal', ''], more: ['Extra', ''], own: ["I'll do my own", ''], none: ['None', ''] };
   const PRESETS = {
     big: kitFor('g').map((e) => e.id).filter((id) => !['hack', 'thrustm', 'kickm', 'trap', 'twistm', 'stairs', 'wheel', 'rope', 'barbell'].includes(id)),
     small: ['dbs', 'incbench', 'cable', 'pulldown', 'legpress', 'chestpress', 'treadmill', 'bike', 'elliptical', 'ball', 'band'],
@@ -74,7 +74,7 @@
         <section><h2>Main goal</h2>${radio('goal', Object.entries(GOALS).map(([k, g]) => [k, g.name, g.blurb]))}</section>
         <section><h2>How to split the week</h2>${radio('split', Object.entries(SPLIT_CHOICES).map(([k, v]) => [k, ...v]), 'two')}</section>
         <section><h2>Experience</h2>${radio('exp', Object.entries(LEVELS), 'row')}</section>
-        <section><h2>Cardio after lifting</h2>${radio('cardio', Object.entries(CARDIO).map(([k, v]) => [k, v[0]]), 'row')}</section>
+        <section><h2>Cardio</h2>${radio('cardio', Object.entries(CARDIO).map(([k, v]) => [k, v[0]]), 'row')}<p class="hint" style="margin-top:10px">${S.cardio === 'own' ? 'The plan leaves cardio to you. Your session minutes are all for lifting, so do not count your run in them.' : S.cardio === 'none' ? 'No cardio in the plan, apart from an easy warm-up.' : 'Goes after lifting, inside your session time.'}</p></section>
         <section><h2>Go easy on</h2><p class="hint">Leaves out exercises that ask a lot of these joints.</p><div class="opts row">${Object.entries(AVOID).map(([k, t]) => `<button class="opt" aria-pressed="${S.avoid.includes(k)}" data-act="avoid" data-v="${k}">${t}</button>`).join('')}</div></section></div>
         <section class="focusbox"><h2>What should stand out?</h2><div class="looks">${Object.entries(LOOKS).map(([k, [t, p]]) => `<button aria-pressed="${same(p)}" data-act="look" data-v="${k}">${t}</button>`).join('')}</div>
           <p class="hint">Every muscle starts on normal, which already trains it fully for your main goal. Tap a muscle to give it extra focus. Tap it again to just maintain it, which frees up time for the rest. A third tap puts it back to normal.</p>
@@ -121,7 +121,7 @@
     }).join('');
     const c = d.cardio;
     return `<article class="day ${d.loc === 'h' ? 'home' : ''}"><header><div><h3>${DAYS[d.i]}</h3><p>${d.est} min</p></div><p>${d.type}, ${d.loc === 'h' ? 'at home' : 'at the gym'}</p></header><ol>
-      <li class="warm">Warm up ${d.warm} min: easy cardio, then a lighter set of your first lift.${d.items.some((i) => i.pair) ? ' Alternate between exercises joined by a black bar.' : ''}</li>${items}
+      <li class="warm">${S.cardio === 'own' ? 'Warm up: your own cardio if you do it first, then a lighter set of your first lift.' : `Warm up ${d.warm} min: easy cardio, then a lighter set of your first lift.`}${d.items.some((i) => i.pair) ? ' Alternate between exercises joined by a black bar.' : ''}</li>${items}
       ${c ? `<li>${row(byId[c.ex], cell(c.min, 'minutes'), `data-act="open" data-d="${d.i}" data-k="${c.key}"`, 'cardio', `<span class="how">${c.how}</span>`)}${choices(c)}</li>` : ''}</ol></article>`;
   }
   function summary() {

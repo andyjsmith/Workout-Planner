@@ -86,3 +86,11 @@ test('a chosen split that trains muscles only once a week says so, and the autom
   assert.equal(once({ split: 'auto' }).length, 0);
   assert.equal(once({ split: 'full' }).length, 0);
 });
+
+test('doing your own cardio leaves it out of the plan and gives the time to lifting', () => {
+  for (const goal in Planner.GOALS) for (const w of ['grgrgrr', 'ggggggg']) {
+    const p = Planner.build(state({ days: week(w, 45), goal, cardio: 'own' }));
+    assert.ok(p.days.every((d) => !d.cardio && d.items.length && d.est <= 47), goal + w);
+    assert.ok(!Planner.reasons(state({ goal, cardio: 'own' }), p).some((r) => ['cardio', 'concurrent'].includes(r.id)));
+  }
+});

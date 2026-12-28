@@ -163,6 +163,7 @@
     const pools = { g: allowed(s, 'g'), h: allowed(s, 'h') };
     const used = {}, week = {}; // used: exercise id -> days it is on
     const add = (ex, sets) => { ex.prim.forEach((m) => { week[m] = (week[m] || 0) + sets; }); ex.sec.forEach((m) => { week[m] = (week[m] || 0) + sets / 2; }); };
+    const noCardio = s.cardio === 'none' || s.cardio === 'own';
     const targets = Object.fromEntries(Object.keys(MUSCLES).map((m) => [m, targetOf(s, m)]));
     if (!days.length) return { days: [], week, targets, split: '', notes: [], swapped: 0 };
     const types = assign(days, s, pools);
@@ -174,9 +175,9 @@
 
     days.forEach((d, n) => {
       const T = TYPES[types[n]], pool = pools[d.loc], lifting = types[n] !== 'engine', full = types[n].startsWith('full');
-      Object.assign(d, { type: T.name, items: [], cardio: null, warm: d.min <= 30 ? 3 : 5 });
+      Object.assign(d, { type: T.name, items: [], cardio: null, warm: s.cardio === 'own' ? 2 : d.min <= 30 ? 3 : 5 }); // own cardio: only the lighter set is on our clock
       const pairUp = d.min <= 40 && s.goal !== 'strength';
-      let share = s.cardio === 'none' ? 0 : !lifting ? 0.6 : g.cardio + (s.cardio === 'more' ? 0.15 : 0);
+      let share = noCardio ? 0 : !lifting ? 0.6 : g.cardio + (s.cardio === 'more' ? 0.15 : 0);
       let cardioMin = share ? Math.max(5, Math.round((d.min * share) / 5) * 5) : 0;
       const room = () => (d.min - d.warm - cardioMin) * 60 + 25;
       const seen = {}, count = {}, cap = s.exp === 1 ? 3 : s.goal === 'strength' ? 5 : 4;
@@ -246,7 +247,7 @@
       }
       // 4. whatever is still left becomes cardio
       const spare = Math.floor((room() - 25 - layout(d.items, pairUp).sec) / 60);
-      if (s.cardio !== 'none' && (cardioMin || spare >= 8)) cardioMin += Math.max(0, spare);
+      if (!noCardio && (cardioMin || spare >= 8)) cardioMin += Math.max(0, spare);
       if (cardioMin >= 5) {
         const c = pool.filter((x) => x.slot === 'cardio').sort((a, b) => (b.q - (used[b.id] || []).length) - (a.q - (used[a.id] || []).length)), x = c[0];
         if (x) {
@@ -354,7 +355,7 @@
     if (has('seated_curl', 'oh_cable', 'db_oh_ext')) on.push('curl');
     if (has('calf_stand')) on.push('calf');
     if (has('hip_thrust', 'thrust_machine', 'db_thrust')) on.push('glute');
-    on.push('cardio');
+    if (s.cardio !== 'own') on.push('cardio');
     if (plan.days.some((d) => d.cardio)) on.push('concurrent');
     return root.Data.EVIDENCE.filter((e) => on.includes(e.id));
   }
